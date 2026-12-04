@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { OrbitControls } from './OrbitControls.js?v=29';
-import { BODIES, MOONS, MINOR_MOONS, MOON_INFO } from './data.js?v=29';
-import { heliocentric, toScene, nowUTC, moonPhase, fmt, DEG, TAU } from './astro.js?v=29';
+import { OrbitControls } from './OrbitControls.js?v=30';
+import { BODIES, MOONS, MINOR_MOONS, MOON_INFO } from './data.js?v=30';
+import { heliocentric, toScene, nowUTC, moonPhase, fmt, DEG, TAU } from './astro.js?v=30';
 
 // ─────────────────────────────────────────────────────────────
 //  СЦЕНА
@@ -170,7 +170,7 @@ scene.add(makeStars(900, 900, 2.6, 0xffffff));
 //  СОНЦЕ
 // ─────────────────────────────────────────────────────────────
 const sunGroup = new THREE.Group();
-const sunMat = new THREE.MeshBasicMaterial({ map: tex('sunmap.jpg'), color: 0xe8c27a });
+const sunMat = new THREE.MeshBasicMaterial({ map: tex('2k_sun.jpg'), color: 0xe8c27a });
 const sunMesh = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 64), sunMat);
 sunMesh.scale.setScalar(SUN_R);
 sunMesh.userData.bodyId = 'sun';
@@ -279,9 +279,9 @@ function createBody(id) {
   // Earth extras: specular ocean + clouds + night lights
   if (id === 'earth') {
     mat.roughnessMap = tex('earthspec1k.jpg', { srgb: false }); mat.roughness = 1; mat.metalness = 0.05;
-    const clouds = new THREE.Mesh(new THREE.SphereGeometry(R * 1.012, 64, 48), new THREE.MeshStandardMaterial({ map: tex('earthclouds.png'), transparent: true, opacity: 0.75, depthWrite: false, roughness: 1, color: 0xdfe6ee }));
+    const clouds = new THREE.Mesh(new THREE.SphereGeometry(R * 1.012, 64, 48), new THREE.MeshStandardMaterial({ map: tex('2k_earth_clouds.jpg'), transparent: true, opacity: 0.75, depthWrite: false, roughness: 1, color: 0xdfe6ee }));
     rt.clouds = clouds; rt.spinGroup.add(clouds);
-    const lights = new THREE.Mesh(new THREE.SphereGeometry(R * 1.004, 64, 48), new THREE.MeshBasicMaterial({ map: tex('earthlights.png'), blending: THREE.AdditiveBlending, transparent: true, opacity: 0.85, depthWrite: false }));
+    const lights = new THREE.Mesh(new THREE.SphereGeometry(R * 1.004, 64, 48), new THREE.MeshBasicMaterial({ map: tex('2k_earth_nightmap.jpg'), blending: THREE.AdditiveBlending, transparent: true, opacity: 0.85, depthWrite: false }));
     rt.lights = lights; rt.spinGroup.add(lights);
     const atm = new THREE.Mesh(new THREE.SphereGeometry(R * 1.05, 48, 32), new THREE.MeshBasicMaterial({ color: 0x4a90ff, transparent: true, opacity: 0.10, side: THREE.BackSide, blending: THREE.AdditiveBlending, depthWrite: false }));
     rt.spinGroup.add(atm);
@@ -359,6 +359,104 @@ function createComet() {
 // ─────────────────────────────────────────────────────────────
 //  СУПУТНИКИ
 // ─────────────────────────────────────────────────────────────
+
+// ─────────────────────────────────────────────────────────────
+//  ПРОЦЕДУРНІ ТЕКСТУРИ СУПУТНИКІВ (для тих, кого немає в наборах)
+//  Io — сірчано-жовтий з вулканами; Європа — лід з лінеями;
+//  Ганімед — темний кратерований + світлі борозни; Каллісто —
+//  щільно кратерований; Енцелад — білий з «тигровими смугами»;
+//  Тритон — рожевий азотний лід; Харон — сірий з червоною шапкою.
+// ─────────────────────────────────────────────────────────────
+function moonTexture(id) {
+  const w = 1024, h = 512;
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  let seed = 7; for (const ch of id) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+  const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  const blob = (x, y, r, col, a) => {
+    g.globalAlpha = a; g.fillStyle = col;
+    const rx = r * (0.7 + rnd() * 0.6), ry = r * (0.5 + rnd() * 0.5), rot = rnd() * Math.PI;
+    for (const ox of (x < r ? [0, w] : x > w - r ? [0, -w] : [0])) {
+      g.beginPath(); g.ellipse(x + ox, y, rx, ry, rot, 0, TAU); g.fill();
+    }
+    g.globalAlpha = 1;
+  };
+  const speckle = (n, rMin, rMax, cols, aMax) => {
+    for (let i = 0; i < n; i++) blob(rnd() * w, rnd() * h, rMin + rnd() * (rMax - rMin), cols[(rnd() * cols.length) | 0], 0.05 + rnd() * aMax);
+  };
+  const crater = (x, y, r) => {
+    blob(x, y, r, 'rgba(20,15,10,0.30)', 1);
+    g.strokeStyle = 'rgba(255,250,240,0.35)'; g.lineWidth = Math.max(1, r * 0.2);
+    g.beginPath(); g.arc(x, y, r * 0.8, 0, TAU); g.stroke();
+  };
+  const curve = (y0, amp, col, lw, alpha) => {
+    g.globalAlpha = alpha; g.strokeStyle = col; g.lineWidth = lw; g.beginPath();
+    const ph = rnd() * TAU, f = 1 + rnd() * 3;
+    for (let x = 0; x <= w; x += 8) { const y = y0 + Math.sin(x / w * TAU * f + ph) * amp; x === 0 ? g.moveTo(x, y) : g.lineTo(x, y); }
+    g.stroke(); g.globalAlpha = 1;
+  };
+  g.fillStyle = '#888'; g.fillRect(0, 0, w, h);
+  if (id === 'io') {
+    g.fillStyle = '#d9b23c'; g.fillRect(0, 0, w, h);
+    speckle(500, 4, 28, ['#c99a2e', '#e8cf6a', '#b8792a', '#e2c74d', '#a8641e'], 0.30);
+    for (let i = 0; i < 45; i++) { const x = rnd() * w, y = h * 0.15 + rnd() * h * 0.7, r = 2 + rnd() * 8;
+      blob(x, y, r * 2.2, '#f0e6a0', 0.35); blob(x, y, r, '#2e2010', 0.85); }
+    speckle(30, 6, 20, ['#f2ead0', '#fff8e0'], 0.4);
+  } else if (id === 'europa') {
+    g.fillStyle = '#e9e2d2'; g.fillRect(0, 0, w, h);
+    speckle(220, 3, 16, ['#ded4c0', '#f4eee2', '#d8ccb8'], 0.18);
+    for (let i = 0; i < 70; i++) {
+      const y0 = rnd() * h, amp = 8 + rnd() * 50, lw = 0.6 + rnd() * 2.6;
+      curve(y0, amp, i % 3 ? '#9a6248' : '#b8785a', lw, 0.18 + rnd() * 0.4);
+      if (rnd() < 0.3) curve(y0 + 1.5, amp, '#f6f0e4', lw * 0.5, 0.35);
+    }
+    for (let i = 0; i < 12; i++) crater(rnd() * w, rnd() * h, 2 + rnd() * 5);
+  } else if (id === 'ganymede') {
+    g.fillStyle = '#8a7f72'; g.fillRect(0, 0, w, h);
+    speckle(60, 40, 130, ['#5f564c', '#6e6459', '#57504a'], 0.45);
+    for (let i = 0; i < 14; i++) { const y0 = rnd() * h, amp = 5 + rnd() * 20;
+      for (let k = 0; k < 7; k++) curve(y0 + k * 3, amp, '#b8ac9c', 1.2, 0.22); }
+    speckle(160, 2, 9, ['#9c9184', '#a89c8d'], 0.3);
+    for (let i = 0; i < 90; i++) crater(rnd() * w, rnd() * h, 1.5 + rnd() * 6);
+  } else if (id === 'callisto') {
+    g.fillStyle = '#6b6058'; g.fillRect(0, 0, w, h);
+    speckle(500, 2, 12, ['#574e46', '#7d7269', '#4e463f'], 0.35);
+    for (let i = 0; i < 320; i++) crater(rnd() * w, rnd() * h, 1 + rnd() * 5);
+    for (let i = 0; i < 14; i++) { const x = rnd() * w, y = rnd() * h; blob(x, y, 7 + rnd() * 10, '#c8bca8', 0.5); crater(x, y, 5 + rnd() * 6); }
+  } else if (id === 'enceladus') {
+    g.fillStyle = '#f4f7f9'; g.fillRect(0, 0, w, h);
+    speckle(180, 3, 18, ['#e8eef2', '#ffffff', '#dfe8ee'], 0.2);
+    const gr = g.createLinearGradient(0, h * 0.7, 0, h); gr.addColorStop(0, 'rgba(180,210,220,0)'); gr.addColorStop(1, 'rgba(160,200,215,0.35)');
+    g.fillStyle = gr; g.fillRect(0, h * 0.7, w, h * 0.3);
+    for (let k = 0; k < 4; k++) curve(h * (0.84 + k * 0.035), 6 + rnd() * 8, '#5a8c96', 2.5 + rnd() * 2, 0.5);
+    for (let i = 0; i < 40; i++) crater(rnd() * w, rnd() * h * 0.7, 1 + rnd() * 4);
+  } else if (id === 'triton') {
+    g.fillStyle = '#e8d8d0'; g.fillRect(0, 0, w, h);
+    speckle(200, 4, 16, ['#dcc8c0', '#f0e4dc', '#d8bcb4'], 0.22);
+    for (let i = 0; i < 240; i++) blob(rnd() * w * 0.55, rnd() * h, 6 + rnd() * 14, '#cbb4ac', 0.22);
+    for (let i = 0; i < 35; i++) { const x = w * 0.5 + rnd() * w * 0.5, y = rnd() * h;
+      g.globalAlpha = 0.35; g.fillStyle = '#6b5a52'; g.beginPath(); g.ellipse(x, y, 2 + rnd() * 3, 8 + rnd() * 22, 0.2, 0, TAU); g.fill(); g.globalAlpha = 1; }
+    const gr = g.createLinearGradient(0, 0, 0, h * 0.2); gr.addColorStop(0, 'rgba(240,230,225,0.5)'); gr.addColorStop(1, 'rgba(240,230,225,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h * 0.2);
+  } else if (id === 'charon') {
+    g.fillStyle = '#9a948e'; g.fillRect(0, 0, w, h);
+    speckle(280, 3, 16, ['#8a847e', '#a8a29c', '#7e7872'], 0.3);
+    for (let i = 0; i < 110; i++) crater(rnd() * w, rnd() * h, 1.5 + rnd() * 6);
+    const gr = g.createLinearGradient(0, 0, 0, h * 0.22); gr.addColorStop(0, 'rgba(112,66,50,0.85)'); gr.addColorStop(1, 'rgba(112,66,50,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h * 0.22);
+    speckle(20, 4, 12, ['#b0aaa4'], 0.3);
+  } else {
+    g.fillStyle = '#9a948e'; g.fillRect(0, 0, w, h);
+    speckle(250, 3, 14, ['#8a847e', '#a8a29c'], 0.3);
+    for (let i = 0; i < 100; i++) crater(rnd() * w, rnd() * h, 1.5 + rnd() * 6);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = THREE.RepeatWrapping;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+
 const moons = {};
 function createMoon(id, cfg) {
   const parent = bodies[cfg.parent];
@@ -369,8 +467,10 @@ function createMoon(id, cfg) {
   const realRatio = cfg.distKm / BODIES[cfg.parent].radius;
   const distK = 2.2 + Math.pow(realRatio, 0.5) * 0.5;
   const dist = parent.R * distK;
-  const mat = new THREE.MeshStandardMaterial({ map: cfg.texture ? tex(cfg.texture) : null, roughness: 1, color: cfg.tint || 0xffffff });
-  if (!cfg.texture) mat.color.set(cfg.color);
+  const mat = new THREE.MeshStandardMaterial({
+    map: cfg.texture ? tex(cfg.texture) : moonTexture(id),
+    roughness: 1, color: cfg.texture ? (cfg.tint || 0xffffff) : 0xffffff,
+  });
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(R, 32, 24), mat);
   mesh.userData.bodyId = id; mesh.userData.moonOf = cfg.parent;
   pickables.push(mesh);

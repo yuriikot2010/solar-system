@@ -17,7 +17,7 @@ export const BODIES = {
   mercury: {
     type: 'Планета земної групи', name: 'Меркурій', tagline: 'Найближча до Сонця, найшвидша',
     color: 0x9c8e82, css: '#b5a89c', radius: 2439.7, tilt: 0.03,
-    texture: 'mercurymap.jpg', bump: 'mercurybump.jpg', bumpScale: 0.02,
+    texture: '2k_mercury.jpg', bump: 'mercurybump.jpg', bumpScale: 0.02,
     orbit: [0.38709893, 0.20563069, 7.00487, 48.33167, 77.45645, 252.25084],
     rotationHours: 1407.6,
     facts: [['Діаметр', '4 879 км'], ['Маса', '3,30 × 10²³ кг'], ['Період обертання', '58,6 доби'], ['Період обертання навколо Сонця', '88 діб'], ['Температура', '−173…+427 °C'], ['Супутники', '0']],
@@ -28,7 +28,7 @@ export const BODIES = {
   venus: {
     type: 'Планета земної групи', name: 'Венера', tagline: 'Найгарячіша планета, «ранкова зірка»',
     color: 0xe6c789, css: '#e8c993', radius: 6051.8, tilt: 177.4,
-    texture: 'venusmap.jpg', bump: 'venusbump.jpg', bumpScale: 0.01,
+    texture: '2k_venus_atmosphere.jpg',
     orbit: [0.72333199, 0.00677323, 3.39471, 76.68069, 131.53298, 181.97973],
     rotationHours: -5832.5,
     facts: [['Діаметр', '12 104 км'], ['Маса', '4,87 × 10²⁴ кг'], ['Період обертання', '243 доби (зворотнє)'], ['Рік', '224,7 доби'], ['Температура', '+464 °C'], ['Тиск', '92 атм'], ['Супутники', '0']],
@@ -39,7 +39,7 @@ export const BODIES = {
   earth: {
     type: 'Планета земної групи', name: 'Земля', tagline: 'Наш дім. Єдина відома планета з життям',
     color: 0x3b82f6, css: '#3b82f6', radius: 6371, tilt: 23.44,
-    texture: 'earthmap1k.jpg', bump: 'earthbump1k.jpg', bumpScale: 0.03, spec: 'earthspec1k.jpg', clouds: 'earthclouds.png', lights: 'earthlights.png',
+    texture: '2k_earth_daymap.jpg', bump: 'earthbump1k.jpg', bumpScale: 0.03, spec: 'earthspec1k.jpg', clouds: '2k_earth_clouds.jpg', lights: '2k_earth_nightmap.jpg',
     orbit: [1.00000011, 0.01671022, 0.00005, -11.26064, 102.94719, 100.46435],
     rotationHours: 23.9345,
     facts: [['Діаметр', '12 742 км'], ['Маса', '5,97 × 10²⁴ кг'], ['Нахил осі', '23,44°'], ['Доба', '23 год 56 хв'], ['Рік', '365,25 доби'], ['Супутники', '1 — Місяць'], ['Населення', '≈ 8,1 млрд']],
@@ -51,7 +51,7 @@ export const BODIES = {
   moon: {
     type: 'Супутник Землі', name: 'Місяць', tagline: 'Єдиний природний супутник Землі',
     color: 0xbfbfbf, css: '#c8c8c8', radius: 1737.4, tilt: 6.68,
-    texture: 'moonmap1k.jpg', bump: 'moonbump1k.jpg', bumpScale: 0.04,
+    texture: '2k_moon.jpg', bump: 'moonbump1k.jpg', bumpScale: 0.04,
     parent: 'earth', moonA: 384400, moonPeriodDays: 27.3217,
     facts: [['Діаметр', '3 474 км'], ['Маса', '7,35 × 10²² кг'], ['Відстань до Землі', '384 400 км'], ['Орбітальний період', '27,3 доби'], ['Синодичний місяць', '29,5 доби'], ['Гравітація', '0,166 g']],
     desc: 'Сформувався ≈ 4,5 млрд років тому з уламків зіткнення протопланети Тейя з молодою Землею. Завжди повернутий до нас одним боком — через синхронне обертання. Його гравітація викликає океанські припливи, а розмір на небі майже точно збігається з Сонцем, що робить можливими повні сонячні затемнення.',
@@ -61,7 +61,7 @@ export const BODIES = {
   mars: {
     type: 'Планета земної групи', name: 'Марс', tagline: 'Червона планета. Мета колонізації',
     color: 0xc1440e, css: '#d9623a', radius: 3389.5, tilt: 25.19,
-    texture: 'marsmap1k.jpg', bump: 'marsbump1k.jpg', bumpScale: 0.04,
+    texture: '2k_mars.jpg', bump: 'marsbump1k.jpg', bumpScale: 0.04,
     orbit: [1.52366231, 0.09341233, 1.85061, 49.57854, 336.04084, 355.45332],
     rotationHours: 24.6229,
     facts: [['Діаметр', '6 779 км'], ['Маса', '6,42 × 10²³ кг'], ['Нахил осі', '25,19°'], ['Доба', '24 год 37 хв'], ['Рік', '687 діб'], ['Температура', '−63 °C (сер.)'], ['Супутники', '2 — Фобос, Деймос']],
@@ -73,7 +73,7 @@ export const BODIES = {
   jupiter: {
     type: 'Газовий гігант', name: 'Юпітер', tagline: 'Найбільша планета. Захисник внутрішньої системи',
     color: 0xd8a97a, css: '#d8a97a', radius: 69911, tilt: 3.13,
-    texture: 'jupitermap.jpg',
+    texture: '2k_jupiter.jpg',
     orbit: [5.20336301, 0.04839266, 1.30530, 100.55615, 14.75385, 34.40438],
     rotationHours: 9.925,
     facts: [['Діаметр', '139 820 км'], ['Маса', '1,90 × 10²⁷ кг (318 Земель)'], ['Доба', '9 год 56 хв — найкоротша'], ['Рік', '11,86 років'], ['Температура хмар', '−145 °C'], ['Супутники', '95 — Іо, Європа, Ганімед, Каллісто…']],
@@ -85,7 +85,7 @@ export const BODIES = {
   saturn: {
     type: 'Газовий гігант', name: 'Сатурн', tagline: 'Володар кілець',
     color: 0xe3c78a, css: '#e3c78a', radius: 58232, tilt: 26.73,
-    texture: 'saturnmap.jpg', ring: { inner: 1.24, outer: 2.27, tilt: 26.73 },
+    texture: '2k_saturn.jpg', ring: { inner: 1.24, outer: 2.27, tilt: 26.73 },
     orbit: [9.53707032, 0.05415060, 2.48446, 113.71504, 92.43194, 49.94432],
     rotationHours: 10.656,
     facts: [['Діаметр', '116 460 км'], ['Маса', '5,68 × 10²⁶ кг'], ['Доба', '10 год 42 хв'], ['Рік', '29,46 років'], ['Щільність', '0,687 г/см³ — легший за воду'], ['Супутники', '146 — Титан, Енцелад, Мімас…']],
@@ -97,7 +97,7 @@ export const BODIES = {
   uranus: {
     type: 'Крижаний гігант', name: 'Уран', tagline: 'Планета, що котиться на боці',
     color: 0x8fd6e8, css: '#8fd6e8', radius: 25362, tilt: 97.77,
-    texture: 'uranusmap.jpg', ring: { inner: 1.6, outer: 2.0, tilt: 97.77, color: 0x9ad9ea, opacity: 0.35 },
+    texture: '2k_uranus.jpg', ring: { inner: 1.6, outer: 2.0, tilt: 97.77, color: 0x9ad9ea, opacity: 0.35 },
     orbit: [19.19126393, 0.04725744, 0.76986, 74.22988, 170.96424, 313.23218],
     rotationHours: -17.24,
     facts: [['Діаметр', '50 724 км'], ['Маса', '8,68 × 10²⁵ кг'], ['Нахил осі', '97,77° — «лежить на боці»'], ['Доба', '17 год 14 хв (зворотня)'], ['Рік', '84 роки'], ['Супутники', '28 — Титанія, Оберон, Міранда…']],
@@ -109,7 +109,7 @@ export const BODIES = {
   neptune: {
     type: 'Крижаний гігант', name: 'Нептун', tagline: 'Найдальша планета. панує найсильніші вітри',
     color: 0x3f66d4, css: '#4f7bea', radius: 24622, tilt: 28.32,
-    texture: 'neptunemap.jpg',
+    texture: '2k_neptune.jpg',
     orbit: [30.06896348, 0.00858587, 1.76917, 131.78422574, 44.97135, 304.88003],
     rotationHours: 16.11,
     facts: [['Діаметр', '49 244 км'], ['Маса', '1,02 × 10²⁶ кг'], ['Доба', '16 год 6 хв'], ['Рік', '164,8 років'], ['Віти', 'до 2 100 км/год'], ['Супутники', '16 — Тритон, Протей…']],
@@ -133,7 +133,7 @@ export const BODIES = {
   ceres: {
     type: 'Карликова планета · Пояс астероїдів', name: 'Церера', tagline: 'Найбільший об\'єкт поясу астероїдів',
     color: 0x8f8a82, css: '#a39d93', radius: 469.7, tilt: 4,
-    texture: 'mercurymap.jpg', bump: 'mercurybump.jpg', bumpScale: 0.05, tint: 0x8f8a82,
+    texture: '2k_mercury.jpg', bump: 'mercurybump.jpg', bumpScale: 0.05, tint: 0x8f8a82,
     orbit: [2.7675, 0.0758, 10.594, 80.3, 73.6, 153.0], // ≈ епоха 2025
     rotationHours: 9.07,
     facts: [['Діаметр', '940 км'], ['Маса', '9,4 × 10²⁰ кг'], ['Рік', '4,6 років'], ['Період обертання', '9 год 4 хв'], ['Температура', '−105 °C'], ['Відкрито', '1801, Джузеппе Піацці']],
@@ -157,22 +157,22 @@ export const BODIES = {
 //  СУПУТНИКИ (більші гігантів; реальні радіуси км та періоди діб)
 // ─────────────────────────────────────────────────────────────
 export const MOONS = {
-  moon:     { name: 'Місяць',    color: 0xc8c8c8, radiusKm: 1737.4, periodDays: 27.32,   distKm: 384400,  texture: 'moonmap1k.jpg', bump: 'moonbump1k.jpg', parent: 'earth',   tilt: 5.1 },
-  phobos:   { name: 'Фобос',     color: 0x8a7f74, radiusKm: 11.3,   periodDays: 0.319,   distKm: 9376,    texture: 'mercurymap.jpg', parent: 'mars',    tilt: 1 },
-  deimos:   { name: 'Деймос',    color: 0x9a8f84, radiusKm: 6.2,    periodDays: 0.526,   distKm: 23463,   texture: 'mercurymap.jpg', parent: 'mars',    tilt: 2 },
-  io:       { name: 'Іо',        color: 0xe2c74d, radiusKm: 1821.6, periodDays: 1.769,   distKm: 421800,  texture: 'venusmap.jpg', parent: 'jupiter', tilt: 0 },
-  europa:   { name: 'Європа',    color: 0xd9cbb2, radiusKm: 1560.8, periodDays: 3.551,   distKm: 671100,  texture: 'moonmap1k.jpg', tint: 0xe0d4c0, parent: 'jupiter', tilt: 0.1 },
-  ganymede: { name: 'Ганімед',   color: 0xa89c8d, radiusKm: 2634.1, periodDays: 7.155,   distKm: 1070400, texture: 'mercurymap.jpg', parent: 'jupiter', tilt: 0.3 },
-  callisto: { name: 'Каллісто',   color: 0x7d7269, radiusKm: 2410.3, periodDays: 16.689,  distKm: 1882700, texture: 'moonmap1k.jpg', tint: 0x6f665e, parent: 'jupiter', tilt: 0 },
-  titan:    { name: 'Титан',     color: 0xd9a85a, radiusKm: 2574.7, periodDays: 15.945,  distKm: 1221870, texture: 'venusmap.jpg', tint: 0xd9a85a, parent: 'saturn',  tilt: 0 },
-  enceladus:{ name: 'Енцелад',   color: 0xf2f4f6, radiusKm: 252.1,  periodDays: 1.370,   distKm: 238040,  texture: 'moonmap1k.jpg', tint: 0xf4f6f8, parent: 'saturn',  tilt: 0 },
-  mimas:    { name: 'Мімас',     color: 0xb5b3b0, radiusKm: 198.2,  periodDays: 0.942,   distKm: 185540,  texture: 'moonmap1k.jpg', parent: 'saturn',  tilt: 0 },
-  rhea:     { name: 'Рея',       color: 0xc9c6c2, radiusKm: 763.8,  periodDays: 4.518,   distKm: 527108,  texture: 'moonmap1k.jpg', parent: 'saturn',  tilt: 0 },
-  titania:  { name: 'Титанія',   color: 0xb9b4ae, radiusKm: 788.4,  periodDays: 8.706,   distKm: 436300,  texture: 'moonmap1k.jpg', tint: 0xb9b4ae, parent: 'uranus',  tilt: 0 },
-  oberon:   { name: 'Оберон',    color: 0xa39c95, radiusKm: 761.4,  periodDays: 13.463,  distKm: 583500,  texture: 'moonmap1k.jpg', tint: 0xa39c95, parent: 'uranus',  tilt: 0 },
-  miranda:  { name: 'Міранда',   color: 0xb3b7bb, radiusKm: 235.8,  periodDays: 1.413,   distKm: 129900,  texture: 'moonmap1k.jpg', tint: 0xb3b7bb, parent: 'uranus',  tilt: 0 },
-  triton:   { name: 'Тритон',    color: 0xc8d9e6, radiusKm: 1353.4, periodDays: -5.877,  distKm: 354759,  texture: 'moonmap1k.jpg', tint: 0xcfe0ec, parent: 'neptune', tilt: 0 },
-  charon:   { name: 'Харон',     color: 0x9a948e, radiusKm: 606,    periodDays: 6.387,   distKm: 19591,   texture: 'moonmap1k.jpg', parent: 'pluto',   tilt: 0 },
+  moon:     { name: 'Місяць',    color: 0xc8c8c8, radiusKm: 1737.4, periodDays: 27.32,   distKm: 384400,  texture: '2k_moon.jpg', bump: 'moonbump1k.jpg', parent: 'earth',   tilt: 5.1 },
+  phobos:   { name: 'Фобос',     color: 0x8a7f74, radiusKm: 11.3,   periodDays: 0.319,   distKm: 9376,    texture: '2k_mercury.jpg', parent: 'mars',    tilt: 1 },
+  deimos:   { name: 'Деймос',    color: 0x9a8f84, radiusKm: 6.2,    periodDays: 0.526,   distKm: 23463,   texture: '2k_mercury.jpg', parent: 'mars',    tilt: 2 },
+  io:       { name: 'Іо',        color: 0xe2c74d, radiusKm: 1821.6, periodDays: 1.769,   distKm: 421800, parent: 'jupiter', tilt: 0 },
+  europa:   { name: 'Європа',    color: 0xd9cbb2, radiusKm: 1560.8, periodDays: 3.551,   distKm: 671100, parent: 'jupiter', tilt: 0.1 },
+  ganymede: { name: 'Ганімед',   color: 0xa89c8d, radiusKm: 2634.1, periodDays: 7.155,   distKm: 1070400, parent: 'jupiter', tilt: 0.3 },
+  callisto: { name: 'Каллісто',   color: 0x7d7269, radiusKm: 2410.3, periodDays: 16.689,  distKm: 1882700, parent: 'jupiter', tilt: 0 },
+  titan:    { name: 'Титан',     color: 0xd9a85a, radiusKm: 2574.7, periodDays: 15.945,  distKm: 1221870, texture: '2k_venus_atmosphere.jpg', tint: 0xd9a85a, parent: 'saturn',  tilt: 0 },
+  enceladus:{ name: 'Енцелад',   color: 0xf2f4f6, radiusKm: 252.1,  periodDays: 1.370,   distKm: 238040, parent: 'saturn',  tilt: 0 },
+  mimas:    { name: 'Мімас',     color: 0xb5b3b0, radiusKm: 198.2,  periodDays: 0.942,   distKm: 185540,  texture: '2k_moon.jpg', parent: 'saturn',  tilt: 0 },
+  rhea:     { name: 'Рея',       color: 0xc9c6c2, radiusKm: 763.8,  periodDays: 4.518,   distKm: 527108,  texture: '2k_moon.jpg', parent: 'saturn',  tilt: 0 },
+  titania:  { name: 'Титанія',   color: 0xb9b4ae, radiusKm: 788.4,  periodDays: 8.706,   distKm: 436300,  texture: '2k_moon.jpg', tint: 0xb9b4ae, parent: 'uranus',  tilt: 0 },
+  oberon:   { name: 'Оберон',    color: 0xa39c95, radiusKm: 761.4,  periodDays: 13.463,  distKm: 583500,  texture: '2k_moon.jpg', tint: 0xa39c95, parent: 'uranus',  tilt: 0 },
+  miranda:  { name: 'Міранда',   color: 0xb3b7bb, radiusKm: 235.8,  periodDays: 1.413,   distKm: 129900,  texture: '2k_moon.jpg', tint: 0xb3b7bb, parent: 'uranus',  tilt: 0 },
+  triton:   { name: 'Тритон',    color: 0xc8d9e6, radiusKm: 1353.4, periodDays: -5.877,  distKm: 354759, parent: 'neptune', tilt: 0 },
+  charon:   { name: 'Харон',     color: 0x9a948e, radiusKm: 606,    periodDays: 6.387,   distKm: 19591, parent: 'pluto',   tilt: 0 },
 };
 
 // Псевдосупутники (темперальні; для візуалізації обертання, реальні періоди)
@@ -182,10 +182,10 @@ export const QUASI_MOONS = {
 
 // Декоративні міні-супутники для Юпітера і Сатурна (амальтея, Гімалія, подібні)
 export const MINOR_MOONS = {
-  jupiter: [{ n: 'Амальтея', color: 0xa5593a, r: 83.5, periodDays: 0.498, distKm: 181366, tex: 'marsmap1k.jpg' },
+  jupiter: [{ n: 'Амальтея', color: 0xa5593a, r: 83.5, periodDays: 0.498, distKm: 181366, tex: '2k_mars.jpg' },
             { n: 'Гімалія', color: 0x8c8073, r: 85, periodDays: 250, distKm: 11460000, periodJitter: 0.1 }],
-  saturn:  [{ n: 'Япет',     color: 0x8d857a, r: 734.5, periodDays: 79.3, distKm: 3560820, tex: 'moonmap1k.jpg' },
-            { n: 'Діона',    color: 0xd2d0cc, r: 561.4, periodDays: 2.737, distKm: 377396, tex: 'moonmap1k.jpg' }],
+  saturn:  [{ n: 'Япет',     color: 0x8d857a, r: 734.5, periodDays: 79.3, distKm: 3560820, tex: '2k_moon.jpg' },
+            { n: 'Діона',    color: 0xd2d0cc, r: 561.4, periodDays: 2.737, distKm: 377396, tex: '2k_moon.jpg' }],
 };
 
 // Описи супутників для панелі

@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=32">
+<link rel="stylesheet" href="style.css?v=33">
 </head>
 <body>
 
@@ -37,7 +37,7 @@
   </div>
   <div class="clock" aria-label="Поточний час">
     <span id="clock-date">—</span>
-    <span id="clock-time" class="mono">—</span>
+    <input id="clock-time" class="mono" type="text" inputmode="numeric" autocomplete="off" aria-label="Час спостереження, формат ГГ:ХХ" title="Введіть час ГГ:ХХ або ГГ:ХХ:СС">
   </div>
   <div class="hud-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 </header>
@@ -126,6 +126,9 @@
       </div>
   <div class="ctrl-label">ПЕРЕМОТКА</div>
   <div class="seg" role="group" aria-label="Жива перемотка">
+    <button id="btn-pause" aria-pressed="false" title="Пауза часу (пробіл)">
+      <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path class="ic-pause" d="M7 5h3.4v14H7zM13.6 5H17v14h-3.6z" fill="currentColor"/><path class="ic-play" d="M8 5l11 7-11 7z" fill="currentColor" style="display:none"/></svg>
+    </button>
     <button id="btn-ff-back" aria-pressed="false" title="Жива перемотка назад">
       <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M20 5l-8 7 8 7V5zM11 5l-8 7 8 7V5z" fill="currentColor"/></svg>
     </button>
@@ -164,6 +167,6 @@
 <script type="importmap">
 { "imports": { "three": "./three.module.js" } }
 </script>
-<script type="module" src="app.js?v=32"></script>
+<script type="module" src="app.js?v=33"></script>
 </body>
 </html>

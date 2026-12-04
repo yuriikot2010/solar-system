@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { OrbitControls } from './OrbitControls.js?v=32';
-import { BODIES, MOONS, MINOR_MOONS, MOON_INFO } from './data.js?v=32';
-import { heliocentric, toScene, nowUTC, moonPhase, fmt, DEG, TAU } from './astro.js?v=32';
+import { OrbitControls } from './OrbitControls.js?v=33';
+import { BODIES, MOONS, MINOR_MOONS, MOON_INFO } from './data.js?v=33';
+import { heliocentric, toScene, nowUTC, moonPhase, fmt, DEG, TAU } from './astro.js?v=33';
 
 // ─────────────────────────────────────────────────────────────
 //  СЦЕНА
@@ -969,6 +969,22 @@ document.getElementById('info-close').addEventListener('click', clearSelection);
 info.addEventListener('click', e => { const c = e.target.closest('[data-target]'); if (c) setSelected(c.dataset.target); });
 // ── Жива перемотка: напрямок + швидкість ────────────────────
 let ffDir = 0;            // 0 = вимкнено (реальний час), +1 вперед, −1 назад
+let paused = false;       // пауза часу
+const btnPause = document.getElementById('btn-pause');
+function syncPause() {
+  btnPause.classList.toggle('active', paused);
+  btnPause.setAttribute('aria-pressed', String(paused));
+  btnPause.title = paused ? 'Відновити час (пробіл)' : 'Пауза часу (пробіл)';
+  btnPause.querySelector('.ic-pause').style.display = paused ? 'none' : '';
+  btnPause.querySelector('.ic-play').style.display = paused ? '' : 'none';
+  document.querySelector('.clock').classList.toggle('paused', paused);
+}
+function setPaused(v) {
+  if (paused === v) return;
+  paused = v; syncPause();
+  toast(paused ? 'Час на паузі' : 'Час відновлено');
+}
+btnPause.addEventListener('click', () => setPaused(!paused));
 let ffRate = 86400;       // 1 доба за секунду (за замовчуванням)
 const btnFFb = document.getElementById('btn-ff-back');
 const btnFFf = document.getElementById('btn-ff-fwd');
@@ -981,6 +997,7 @@ function syncFF() {
 }
 function setFF(dir) {
   ffDir = ffDir === dir ? 0 : dir; // повторний клік по активному — стоп
+  if (ffDir !== 0 && paused) { paused = false; syncPause(); }
   syncFF();
   toast(ffDir === 0 ? 'Реальний час' : `Перемотка ${ffDir === 1 ? 'вперед' : 'назад'}: ${rateNames[ffRate]}`);
 }
@@ -1052,10 +1069,10 @@ document.querySelector('.datefield svg').addEventListener('click', e => {
 });
 document.getElementById('btn-step-back').addEventListener('click', () => { simTime -= 86400000; syncDateUI(); updatePositions(new Date(simTime)); refreshLive(); });
 document.getElementById('btn-step-fwd').addEventListener('click', () => { simTime += 86400000; syncDateUI(); updatePositions(new Date(simTime)); refreshLive(); });
-btnNow.addEventListener('click', () => { simTime = Date.now(); rewinding = false; ffDir = 0; syncFF(); syncDateUI(); updatePositions(new Date(simTime)); refreshLive(); toast('Повернулись до поточного часу'); });
+btnNow.addEventListener('click', () => { simTime = Date.now(); rewinding = false; ffDir = 0; paused = false; syncPause(); syncFF(); syncDateUI(); updatePositions(new Date(simTime)); refreshLive(); toast('Повернулись до поточного часу'); });
 // Hold-to-rewind: the longer you hold, the faster it goes back
 const btnRewind = document.getElementById('btn-rewind');
-function rewindStart(e) { e.preventDefault(); rewinding = true; rewindHeld = 0; btnRewind.classList.add('holding'); }
+function rewindStart(e) { e.preventDefault(); if (paused) { paused = false; syncPause(); } rewinding = true; rewindHeld = 0; btnRewind.classList.add('holding'); }
 function rewindEnd() { if (!rewinding) return; rewinding = false; btnRewind.classList.remove('holding'); syncDateUI(); }
 btnRewind.addEventListener('pointerdown', rewindStart);
 addEventListener('pointerup', rewindEnd);
@@ -1082,8 +1099,34 @@ const dateFmt = new Intl.DateTimeFormat('uk-UA', { day: 'numeric', month: 'long'
 const timeFmt = new Intl.DateTimeFormat('uk-UA', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 function updateClock(d) {
   clockDate.textContent = dateFmt.format(d);
-  clockTime.textContent = timeFmt.format(d);
+  if (document.activeElement !== clockTime) clockTime.value = timeFmt.format(d);
 }
+
+// Введення часу в годиннику: ГГ:ХХ або ГГ:ХХ:СС
+clockTime.addEventListener('focus', () => clockTime.select());
+clockTime.addEventListener('change', () => {
+  const m = clockTime.value.trim().match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+  const hh = m && +m[1], mm = m && +m[2], ss = m && m[3] ? +m[3] : 0;
+  if (!m || hh > 23 || mm > 59 || ss > 59) {
+    clockTime.value = timeFmt.format(new Date(simTime));
+    toast('Формат часу: ГГ:ХХ або ГГ:ХХ:СС');
+    return;
+  }
+  const d = new Date(simTime);
+  d.setHours(hh, mm, ss, 0);
+  simTime = d.getTime();
+  syncDateUI(); updatePositions(new Date(simTime)); refreshLive();
+  clockTime.value = timeFmt.format(new Date(simTime));
+  toast(`Час встановлено: ${clockTime.value}`);
+});
+// Пробіл — пауза/відновлення (коли фокус не на полі/кнопці)
+addEventListener('keydown', e => {
+  if (e.key !== ' ') return;
+  const t = e.target.tagName;
+  if (t === 'INPUT' || t === 'TEXTAREA' || t === 'BUTTON') return;
+  e.preventDefault();
+  setPaused(!paused);
+});
 
 // ─────────────────────────────────────────────────────────────
 //  ГОЛОВНИЙ ЦИКЛ
@@ -1092,17 +1135,19 @@ let frame = 0, lastLiveUpdate = 0;
 function animate(now) {
   requestAnimationFrame(animate);
   const dt = Math.min(0.1, (now - lastTick) / 1000); lastTick = now;
-  if (rewinding) {
-    rewindHeld += dt;
-    const rate = rewindHeld > 10 ? 31557600 : rewindHeld > 6 ? 2629800 : rewindHeld > 3 ? 604800 : 86400;
-    simTime -= dt * 1000 * rate;
-    if (frame % 30 === 0) syncDateUI();
-  } else if (ffDir !== 0) {
-    simTime += dt * 1000 * ffRate * ffDir;
-    if (frame % 30 === 0) syncDateUI();
-  } else {
-    simTime += dt * 1000; // реальний час
-    if (frame % 600 === 0) syncDateUI();
+  if (!paused) {
+    if (rewinding) {
+      rewindHeld += dt;
+      const rate = rewindHeld > 10 ? 31557600 : rewindHeld > 6 ? 2629800 : rewindHeld > 3 ? 604800 : 86400;
+      simTime -= dt * 1000 * rate;
+      if (frame % 30 === 0) syncDateUI();
+    } else if (ffDir !== 0) {
+      simTime += dt * 1000 * ffRate * ffDir;
+      if (frame % 30 === 0) syncDateUI();
+    } else {
+      simTime += dt * 1000; // реальний час
+      if (frame % 600 === 0) syncDateUI();
+    }
   }
   const date = new Date(simTime);
   updatePositions(date);

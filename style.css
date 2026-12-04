@@ -96,6 +96,10 @@ body {
 .brand h1 { font-family: var(--font-display); font-weight: 500; font-size: 17px; letter-spacing: .04em; line-height: 1.2; text-shadow: 0 0 18px rgba(96,165,250,.35); }
 .clock { display: flex; flex-direction: column; align-items: flex-end; font-size: 12px; color: var(--fg-muted); pointer-events: auto; font-family: var(--font-mono); letter-spacing: .04em; }
 .clock .mono { font-size: 16px; color: var(--fg); font-weight: 500; text-shadow: 0 0 14px rgba(96,165,250,.4); }
+#clock-time { background: transparent; border: none; border-bottom: 1px solid transparent; width: 82px; text-align: right; font-family: var(--font-mono); letter-spacing: .04em; outline: none; cursor: text; padding: 0; color-scheme: dark; transition: border-color var(--t-fast) var(--ease); }
+#clock-time:hover { border-bottom-color: var(--line); }
+#clock-time:focus { border-bottom-color: var(--accent); }
+.clock.paused #clock-time { color: var(--amber); text-shadow: 0 0 14px rgba(245,179,65,.45); }
 .hud-corners { position: absolute; inset: 0; pointer-events: none; }
 .hud-corners i { position: absolute; width: 14px; height: 14px; border: 1px solid var(--line); pointer-events: none; }
 .hud-corners i:nth-child(1) { left: var(--space-3); top: var(--space-3); border-right: 0; border-bottom: 0; }

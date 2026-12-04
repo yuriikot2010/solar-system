@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { OrbitControls } from './OrbitControls.js?v=31';
-import { BODIES, MOONS, MINOR_MOONS, MOON_INFO } from './data.js?v=31';
-import { heliocentric, toScene, nowUTC, moonPhase, fmt, DEG, TAU } from './astro.js?v=31';
+import { OrbitControls } from './OrbitControls.js?v=32';
+import { BODIES, MOONS, MINOR_MOONS, MOON_INFO } from './data.js?v=32';
+import { heliocentric, toScene, nowUTC, moonPhase, fmt, DEG, TAU } from './astro.js?v=32';
 
 // ─────────────────────────────────────────────────────────────
 //  СЦЕНА
@@ -995,16 +995,34 @@ document.querySelectorAll('[data-ff-rate]').forEach(b => b.addEventListener('cli
 
 // ── Дата спостереження ──────────────────────────────────────
 const dateInput = document.getElementById('date-input');
+const datePicker = document.getElementById('date-picker');
 const dateBar = document.querySelector('.datebar');
 const btnNow = document.getElementById('btn-now');
 function dateToInput(d) {
   const p = n => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
+function dateToDMY(d) {
+  const p = n => String(n).padStart(2, '0');
+  return `${p(d.getDate())}.${p(d.getMonth() + 1)}.${d.getFullYear()}`;
+}
+// accepts ДД.ММ.РРРР (also / separators or ISO); returns ISO or null
+function parseUserDate(str) {
+  if (!str) return null;
+  str = str.trim();
+  let m = str.match(/^(\d{1,2})[.\/](\d{1,2})[.\/](\d{4})$/);
+  if (m) { const dd = +m[1], mm = +m[2], yy = +m[3];
+    if (mm < 1 || mm > 12 || dd < 1 || dd > 31 || yy < 1 || yy > 9999) return null;
+    return `${yy}-${String(mm).padStart(2, '0')}-${String(dd).padStart(2, '0')}`; }
+  m = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+  return null;
+}
 let rewinding = false, rewindHeld = 0;
 function syncDateUI() {
   const d = new Date(simTime);
-  if (document.activeElement !== dateInput) dateInput.value = dateToInput(d); // не заважати введенню року
+  if (document.activeElement !== dateInput) dateInput.value = dateToDMY(d); // не заважати введенню
+  datePicker.value = dateToInput(d);
   const past = Math.abs(simTime - Date.now()) > 12 * 3600 * 1000;
   btnNow.classList.toggle('past', past);
   dateBar.classList.toggle('rewind', rewinding);
@@ -1022,10 +1040,15 @@ function setSimDate(str, keepTime = false) {
   refreshLive();
   toast(`Система станом на ${d.toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' })}`);
 }
-dateInput.addEventListener('change', () => setSimDate(dateInput.value, true));
+dateInput.addEventListener('change', () => {
+  const iso = parseUserDate(dateInput.value);
+  if (iso) setSimDate(iso, true);
+  else { dateInput.value = dateToDMY(new Date(simTime)); toast('Формат дати: ДД.ММ.РРРР'); }
+});
+datePicker.addEventListener('change', () => setSimDate(datePicker.value, true));
 document.querySelector('.datefield svg').addEventListener('click', e => {
   e.preventDefault();
-  try { dateInput.showPicker(); } catch (_) { dateInput.focus(); }
+  try { datePicker.showPicker(); } catch (_) { dateInput.focus(); }
 });
 document.getElementById('btn-step-back').addEventListener('click', () => { simTime -= 86400000; syncDateUI(); updatePositions(new Date(simTime)); refreshLive(); });
 document.getElementById('btn-step-fwd').addEventListener('click', () => { simTime += 86400000; syncDateUI(); updatePositions(new Date(simTime)); refreshLive(); });

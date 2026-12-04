@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=31">
+<link rel="stylesheet" href="style.css?v=32">
 </head>
 <body>
 
@@ -116,7 +116,8 @@
         </button>
         <label class="datefield">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.6"/></svg>
-          <input type="date" id="date-input" aria-label="Дата спостереження">
+          <input type="text" id="date-input" inputmode="numeric" placeholder="ДД.ММ.РРРР" aria-label="Дата спостереження (день.місяць.рік)" autocomplete="off">
+          <input type="date" id="date-picker" tabindex="-1" aria-hidden="true">
         </label>
         <button id="btn-step-fwd" class="icon-square" title="Плюс 1 день" aria-label="Плюс 1 день">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
@@ -163,6 +164,6 @@
 <script type="importmap">
 { "imports": { "three": "./three.module.js" } }
 </script>
-<script type="module" src="app.js?v=31"></script>
+<script type="module" src="app.js?v=32"></script>
 </body>
 </html>

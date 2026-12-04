@@ -361,6 +361,8 @@ body {
 .datefield { display: flex; align-items: center; gap: 8px; padding: 0 12px 0 12px; height: 34px; border-radius: 999px; color: var(--fg-muted); cursor: pointer; }
 .datefield svg { width: 15px; height: 15px; opacity: .8; }
 .datefield input { background: transparent; border: none; color: var(--fg); font: 500 13px/1 var(--font-mono); outline: none; cursor: pointer; color-scheme: dark; letter-spacing: .02em; padding: 0; }
+#date-input { width: 92px; cursor: text; }
+#date-picker { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .datefield input::-webkit-calendar-picker-indicator { display: none; opacity: 0; width: 0; height: 0; margin: 0; padding: 0; pointer-events: none; } /* лишаємо одну іконку — вона відкриває календар */
 .datefield svg { cursor: pointer; }
 .datefield svg:hover { opacity: 1; color: var(--accent); }

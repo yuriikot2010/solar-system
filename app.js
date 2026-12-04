@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { OrbitControls } from './OrbitControls.js?v=28';
-import { BODIES, MOONS, MINOR_MOONS, MOON_INFO } from './data.js?v=28';
-import { heliocentric, toScene, nowUTC, moonPhase, fmt, DEG, TAU } from './astro.js?v=28';
+import { OrbitControls } from './OrbitControls.js?v=29';
+import { BODIES, MOONS, MINOR_MOONS, MOON_INFO } from './data.js?v=29';
+import { heliocentric, toScene, nowUTC, moonPhase, fmt, DEG, TAU } from './astro.js?v=29';
 
 // ─────────────────────────────────────────────────────────────
 //  СЦЕНА
@@ -647,6 +647,8 @@ const info = document.getElementById('info');
 const el = id => document.getElementById(id);
 let selectedId = null, hoveredId = null;
 let cameraAnim = null;
+// Camera follow: while a body is selected, the camera rides along with it
+const followPos = new THREE.Vector3(); let followActive = false;
 
 function showInfo(id) {
   let d, type, name, tagline, desc, facts, moonsList, links;
@@ -977,6 +979,19 @@ function animate(now) {
   }
   const date = new Date(simTime);
   updatePositions(date);
+  // Follow the selected body so time-lapse never leaves it behind
+  if (selectedId && !cameraAnim) {
+    const p = liveTargetOf(selectedId);
+    if (followActive) {
+      const dx = p.x - followPos.x, dy = p.y - followPos.y, dz = p.z - followPos.z;
+      camera.position.x += dx; camera.position.y += dy; camera.position.z += dz;
+      controls.target.x += dx; controls.target.y += dy; controls.target.z += dz;
+    }
+    followPos.copy(p); followActive = true;
+  } else {
+    followActive = false;
+    if (selectedId) followPos.copy(liveTargetOf(selectedId)); // seed for when the fly-in ends
+  }
   animateCamera(dt);
   controls.update();
   // adaptive near plane: tiny real-scale bodies must not be clipped

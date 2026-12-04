@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { OrbitControls } from './OrbitControls.js?v=35';
-import { BODIES, MOONS, MINOR_MOONS, MOON_INFO } from './data.js?v=35';
-import { heliocentric, toScene, nowUTC, moonPhase, fmt, DEG, TAU } from './astro.js?v=35';
+import { OrbitControls } from './OrbitControls.js?v=34';
+import { BODIES, MOONS, MINOR_MOONS, MOON_INFO } from './data.js?v=34';
+import { heliocentric, toScene, nowUTC, moonPhase, fmt, DEG, TAU } from './astro.js?v=34';
 
 // ─────────────────────────────────────────────────────────────
 //  СЦЕНА
@@ -1239,9 +1239,6 @@ setScaleMode('real'); // стандартний вигляд — реальни�
 window.__ss = { bodies, moons, sunMesh, pick, raycaster, pickables, get scaleMode() { return scaleMode; }, DIST_SCALE: () => DIST_SCALE, SUN_R: () => SUN_R, camera, controls };
 
 // Boot
-console.info('%cСОНЯЧНА СИСТЕМА%c — інтерактивна 3D-ментальна карта', 'font-weight:bold;font-size:14px;color:#60a5fa', 'color:#9db0ca');
-console.info('%cПасхалка для тих, хто читає код: відкрийте опис Землі 😉', 'color:#f5b341');
-console.info('Керування: стрілки — планети, пробіл — пауза часу, #earth в адресі — прямий перехід.');
 updatePositions(new Date(simTime));
 requestAnimationFrame(animate);
 // Open on the Sun by default (or deep-linked object) after a moment

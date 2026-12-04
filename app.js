@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { OrbitControls } from './OrbitControls.js?v=33';
-import { BODIES, MOONS, MINOR_MOONS, MOON_INFO } from './data.js?v=33';
-import { heliocentric, toScene, nowUTC, moonPhase, fmt, DEG, TAU } from './astro.js?v=33';
+import { OrbitControls } from './OrbitControls.js?v=34';
+import { BODIES, MOONS, MINOR_MOONS, MOON_INFO } from './data.js?v=34';
+import { heliocentric, toScene, nowUTC, moonPhase, fmt, DEG, TAU } from './astro.js?v=34';
 
 // ─────────────────────────────────────────────────────────────
 //  СЦЕНА
@@ -629,6 +629,8 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // ─────────────────────────────────────────────────────────────
 const live = {}; // id -> {r, speed, toEarth, elong}
 function updatePositions(date) {
+  // Sun: real sidereal rotation (~25.05 days at equator), driven by sim date — freezes on pause
+  sunMesh.rotation.y = (date.getTime() / 3600000 / 601.2) * TAU;
   const earthP = heliocentric('earth', BODIES.earth.orbit, date);
   for (const id of ORDER) {
     if (id === 'sun') continue;
@@ -1170,8 +1172,6 @@ function animate(now) {
   const cd = controls.getDistance();
   const near = THREE.MathUtils.clamp(cd * 0.02, 0.00001, 0.5);
   if (Math.abs(near - camera.near) / camera.near > 0.2) { camera.near = near; camera.updateProjectionMatrix(); }
-  // Sun rotation
-  sunMesh.rotation.y += dt * 0.05;
   // Update live rows every ~0.5 s
   if (selectedId && now - lastLiveUpdate > 500) { lastLiveUpdate = now; refreshLive(); }
   if (frame++ % 2 === 0) updateLabels();
@@ -1236,7 +1236,7 @@ new ResizeObserver(() => {
   document.documentElement.style.setProperty('--controls-real-h', controlsBar.offsetHeight + 'px');
 }).observe(controlsBar);
 setScaleMode('real'); // стандартний вигляд — реальний масштаб
-window.__ss = { bodies, moons, pick, raycaster, pickables, get scaleMode() { return scaleMode; }, DIST_SCALE: () => DIST_SCALE, SUN_R: () => SUN_R, camera, controls };
+window.__ss = { bodies, moons, sunMesh, pick, raycaster, pickables, get scaleMode() { return scaleMode; }, DIST_SCALE: () => DIST_SCALE, SUN_R: () => SUN_R, camera, controls };
 
 // Boot
 updatePositions(new Date(simTime));

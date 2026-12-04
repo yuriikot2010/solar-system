@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { OrbitControls } from './OrbitControls.js?v=26';
-import { BODIES, MOONS, MINOR_MOONS, MOON_INFO } from './data.js?v=26';
-import { heliocentric, toScene, nowUTC, moonPhase, fmt, DEG, TAU } from './astro.js?v=26';
+import { OrbitControls } from './OrbitControls.js?v=27';
+import { BODIES, MOONS, MINOR_MOONS, MOON_INFO } from './data.js?v=27';
+import { heliocentric, toScene, nowUTC, moonPhase, fmt, DEG, TAU } from './astro.js?v=27';
 
 // ─────────────────────────────────────────────────────────────
 //  СЦЕНА
@@ -634,6 +634,7 @@ function showInfo(id) {
     type = `Супутник · ${BODIES[m.parent].name}`; name = m.name; tagline = mi.tagline || `Супутник ${BODIES[m.parent].name}`;
     desc = mi.desc || ''; facts = mi.facts || [['Діаметр', `${fmt(m.radiusKm * 2)} км`], ['Період', `${Math.abs(m.periodDays).toFixed(2)} доби`], ['Відстань', `${fmt(m.distKm)} км`]];
     links = [[BODIES[m.parent].name, m.parent]];
+    for (const [sid, sc] of Object.entries(MOONS)) if (sc.parent === m.parent && sid !== id) links.push([sc.name, sid]);
   } else return;
   el('info-type').textContent = type;
   el('info-title').textContent = name;
@@ -686,7 +687,8 @@ function liveTargetOf(id) {
 function setSelected(id, fly = true) {
   selectedId = id;
   if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
-  document.querySelectorAll('.node').forEach(n => n.classList.toggle('active', n.dataset.id === id));
+  document.querySelectorAll('.node, .node-moon').forEach(n => n.classList.toggle('active', n.dataset.id === id));
+  document.querySelectorAll('.node').forEach(n => n.classList.toggle('parent-active', !!(MOONS[id] && MOONS[id].parent === n.dataset.id)));
   for (const [bid, rt] of Object.entries(bodies)) {
     const on = bid === id || (MOONS[id] && MOONS[id].parent === bid);
     rt.highlight.visible = on;
@@ -736,7 +738,7 @@ function setSelected(id, fly = true) {
 function clearSelection() {
   selectedId = null; hideInfo();
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);
-  document.querySelectorAll('.node').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('.node, .node-moon').forEach(n => n.classList.remove('active', 'parent-active'));
   for (const rt of Object.values(bodies)) rt.highlight.visible = false;
   for (const m of Object.values(moons)) { m.mesh.scale.setScalar(m.baseScale); m.orbit.visible = false; }
 }
@@ -808,6 +810,25 @@ document.querySelectorAll('.node').forEach((btn, i) => {
   const idx = btn.querySelector('.node-idx'); if (idx && !idx.textContent) idx.textContent = String(i).padStart(2, '0');
   const dot = btn.querySelector('.node-dot'); const d = BODIES[btn.dataset.id]; if (dot && d) dot.style.background = d.css;
 });
+// ── Супутники в меню: прямий доступ, без вибору планети-батька ──
+{
+  const byParent = {};
+  for (const [mid, cfg] of Object.entries(MOONS)) (byParent[cfg.parent] = byParent[cfg.parent] || []).push([mid, cfg]);
+  for (const [pid, list] of Object.entries(byParent)) {
+    const parentNode = document.querySelector(`.node[data-id="${pid}"]`);
+    if (!parentNode) continue;
+    let anchor = parentNode;
+    for (const [mid, cfg] of list) {
+      const b = document.createElement('button');
+      b.className = 'node-moon'; b.dataset.id = mid;
+      b.setAttribute('aria-label', `${cfg.name} — супутник, перейти`);
+      b.innerHTML = `<span class="nm-dot" style="background:#${cfg.color.toString(16).padStart(6, '0')}"></span><span class="nm-name">${cfg.name}</span>`;
+      b.addEventListener('click', () => setSelected(mid));
+      anchor.insertAdjacentElement('afterend', b);
+      anchor = b;
+    }
+  }
+}
 document.getElementById('info-close').addEventListener('click', clearSelection);
 info.addEventListener('click', e => { const c = e.target.closest('[data-target]'); if (c) setSelected(c.dataset.target); });
 // ── Жива перемотка: напрямок + швидкість ────────────────────

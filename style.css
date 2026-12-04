@@ -361,7 +361,9 @@ body {
 .datefield { display: flex; align-items: center; gap: 8px; padding: 0 12px 0 12px; height: 34px; border-radius: 999px; color: var(--fg-muted); cursor: pointer; }
 .datefield svg { width: 15px; height: 15px; opacity: .8; }
 .datefield input { background: transparent; border: none; color: var(--fg); font: 500 13px/1 var(--font-mono); outline: none; cursor: pointer; color-scheme: dark; letter-spacing: .02em; padding: 0; }
-.datefield input::-webkit-calendar-picker-indicator { filter: invert(.8) sepia(.3) hue-rotate(180deg); opacity: .7; cursor: pointer; }
+.datefield input::-webkit-calendar-picker-indicator { display: none; opacity: 0; width: 0; height: 0; margin: 0; padding: 0; pointer-events: none; } /* лишаємо одну іконку — вона відкриває календар */
+.datefield svg { cursor: pointer; }
+.datefield svg:hover { opacity: 1; color: var(--accent); }
 .chip-like { height: 34px; padding: 0 14px; border-radius: 999px; border: none; background: rgba(96,165,250,.14); color: var(--fg); font: 500 13px/1 var(--font-body); cursor: pointer; transition: background var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease); }
 .chip-like:hover, .chip-like:focus-visible { background: rgba(96,165,250,.28); box-shadow: 0 0 14px -4px rgba(96,165,250,.7); }
 .chip-like:focus-visible { outline: none; }

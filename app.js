@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { OrbitControls } from './OrbitControls.js?v=30';
-import { BODIES, MOONS, MINOR_MOONS, MOON_INFO } from './data.js?v=30';
-import { heliocentric, toScene, nowUTC, moonPhase, fmt, DEG, TAU } from './astro.js?v=30';
+import { OrbitControls } from './OrbitControls.js?v=31';
+import { BODIES, MOONS, MINOR_MOONS, MOON_INFO } from './data.js?v=31';
+import { heliocentric, toScene, nowUTC, moonPhase, fmt, DEG, TAU } from './astro.js?v=31';
 
 // ─────────────────────────────────────────────────────────────
 //  СЦЕНА
@@ -969,7 +969,7 @@ document.getElementById('info-close').addEventListener('click', clearSelection);
 info.addEventListener('click', e => { const c = e.target.closest('[data-target]'); if (c) setSelected(c.dataset.target); });
 // ── Жива перемотка: напрямок + швидкість ────────────────────
 let ffDir = 0;            // 0 = вимкнено (реальний час), +1 вперед, −1 назад
-let ffRate = 2629800;     // 1 місяць за секунду (за замовчуванням)
+let ffRate = 86400;       // 1 доба за секунду (за замовчуванням)
 const btnFFb = document.getElementById('btn-ff-back');
 const btnFFf = document.getElementById('btn-ff-fwd');
 const rateNames = { 86400: '1 доба/с', 604800: '1 тиждень/с', 2629800: '1 місяць/с', 31557600: '1 рік/с' };
@@ -1004,7 +1004,7 @@ function dateToInput(d) {
 let rewinding = false, rewindHeld = 0;
 function syncDateUI() {
   const d = new Date(simTime);
-  dateInput.value = dateToInput(d);
+  if (document.activeElement !== dateInput) dateInput.value = dateToInput(d); // не заважати введенню року
   const past = Math.abs(simTime - Date.now()) > 12 * 3600 * 1000;
   btnNow.classList.toggle('past', past);
   dateBar.classList.toggle('rewind', rewinding);
@@ -1023,6 +1023,10 @@ function setSimDate(str, keepTime = false) {
   toast(`Система станом на ${d.toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' })}`);
 }
 dateInput.addEventListener('change', () => setSimDate(dateInput.value, true));
+document.querySelector('.datefield svg').addEventListener('click', e => {
+  e.preventDefault();
+  try { dateInput.showPicker(); } catch (_) { dateInput.focus(); }
+});
 document.getElementById('btn-step-back').addEventListener('click', () => { simTime -= 86400000; syncDateUI(); updatePositions(new Date(simTime)); refreshLive(); });
 document.getElementById('btn-step-fwd').addEventListener('click', () => { simTime += 86400000; syncDateUI(); updatePositions(new Date(simTime)); refreshLive(); });
 btnNow.addEventListener('click', () => { simTime = Date.now(); rewinding = false; ffDir = 0; syncFF(); syncDateUI(); updatePositions(new Date(simTime)); refreshLive(); toast('Повернулись до поточного часу'); });

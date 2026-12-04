@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { OrbitControls } from './OrbitControls.js?v=27';
-import { BODIES, MOONS, MINOR_MOONS, MOON_INFO } from './data.js?v=27';
-import { heliocentric, toScene, nowUTC, moonPhase, fmt, DEG, TAU } from './astro.js?v=27';
+import { OrbitControls } from './OrbitControls.js?v=28';
+import { BODIES, MOONS, MINOR_MOONS, MOON_INFO } from './data.js?v=28';
+import { heliocentric, toScene, nowUTC, moonPhase, fmt, DEG, TAU } from './astro.js?v=28';
 
 // ─────────────────────────────────────────────────────────────
 //  СЦЕНА
@@ -481,16 +481,28 @@ function setScaleMode(mode) {
     rt.pickProxy.scale.setScalar(Math.max(newR * 1.5, real ? 0.3 : newR * 1.5));
     rt.buildOrbitPoints();
   }
-  // Moons
+  // Moons: display floor keeps tiny moons renderable; orbit floor keeps them
+  // outside the (floored) planet disc so Phobos/Deimos never hide inside Mars.
+  const moonsByParent = {};
   for (const m of Object.values(moons)) {
     const parent = bodies[m.parent];
-    const newR = real ? m.Rreal : m.R;
+    const newR = real ? Math.max(m.Rreal, parent.R * 0.03) : m.R;
     m.baseScale = newR / m.R;
+    m.dispR = newR;
     m.mesh.scale.setScalar(m.baseScale);
     m.dist = real ? (m.cfg.distKm / 149597870.7) * 10 : parent.R * m.distK;
-    m.buildOrbit();
-    if (real) m.orbit.visible = false;
+    (moonsByParent[m.parent] = moonsByParent[m.parent] || []).push(m);
   }
+  if (real) for (const list of Object.values(moonsByParent)) {
+    const pR = bodies[list[0].parent].R;
+    list.sort((a, b) => a.dist - b.dist);
+    let prevD = 0, prevR = 0;
+    for (const m of list) {
+      m.dist = Math.max(m.dist, pR + m.dispR + pR * 0.15, prevD + (prevR + m.dispR) * 1.8);
+      prevD = m.dist; prevR = m.dispR;
+    }
+  }
+  for (const m of Object.values(moons)) { m.buildOrbit(); if (real) m.orbit.visible = false; }
   for (const mm of minorMoons) { mm.mesh.visible = !real; }
   scene.getObjectByName('kuiper').userData.rebuild(DIST_SCALE);
   scene.getObjectByName('kuiper').visible = asteroidGroup.visible && !real;
@@ -585,24 +597,37 @@ for (const id of ORDER) {
   const el = document.createElement('div'); el.className = 'plabel'; el.textContent = BODIES[id].name; el.dataset.id = id;
   el.style.color = BODIES[id].css; labelsEl.appendChild(el); labels[id] = el;
 }
+for (const [id, cfg] of Object.entries(MOONS)) {
+  const el = document.createElement('div'); el.className = 'plabel plabel-moon'; el.textContent = cfg.name; el.dataset.id = id;
+  el.style.color = '#' + cfg.color.toString(16).padStart(6, '0'); labelsEl.appendChild(el); labels[id] = el;
+}
 let labelsOn = true;
-const tmpV = new THREE.Vector3();
+const tmpV = new THREE.Vector3(), tmpW = new THREE.Vector3();
 const PRIORITY = { sun: 0, jupiter: 1, saturn: 2, uranus: 3, neptune: 4, earth: 5, mars: 6, venus: 7, pluto: 8, halley: 9, mercury: 10, ceres: 11 };
 function updateLabels() {
   const w = innerWidth, h = innerHeight;
   const placed = [];
   const order = Object.entries(labels).sort((a, b) => (PRIORITY[a[0]] ?? 99) - (PRIORITY[b[0]] ?? 99));
   for (const [id, el] of order) {
-    const rt = bodies[id]; if (!rt) continue;
+    const rt = bodies[id]; const mn = moons[id];
+    let pos, rad;
+    if (rt) { pos = rt.group.position; rad = rt.R; if (id === 'sun') { tmpW.set(0, 0, 0); pos = tmpW; } }
+    else if (mn) {
+      // moon labels: when selected, when its parent is selected, or when camera is near the parent
+      const par = bodies[mn.parent];
+      const near = camera.position.distanceTo(par.group.position) < par.R * 100;
+      if (!(selectedId === id || selectedId === mn.parent || near)) { el.style.opacity = 0; continue; }
+      pos = mn.mesh.getWorldPosition(tmpW); rad = mn.R * mn.baseScale;
+    } else continue;
     // project the body centre; place the label just above its top edge
-    tmpV.copy(rt.group.position); if (id === 'sun') tmpV.set(0, 0, 0);
+    tmpV.copy(pos);
     tmpV.project(camera);
     let vis = labelsOn && tmpV.z < 1 && Math.abs(tmpV.x) < 0.98 && Math.abs(tmpV.y) < 0.98;
     if (vis) {
       // projected pixel radius of the body
-      const dist = camera.position.distanceTo(rt.group.position);
-      const pxPerUnit = (h / 2) / (Math.tan(camera.fov * DEG / 2) * Math.max(dist, 0.001));
-      const rPx = Math.min(rt.R * pxPerUnit, h * 0.4);
+      const dist = camera.position.distanceTo(pos);
+      const pxPerUnit = (h / 2) / (Math.tan(camera.fov * DEG / 2) * Math.max(dist, 0.000001));
+      const rPx = Math.min(rad * pxPerUnit, h * 0.4);
       const px = (tmpV.x + 1) / 2 * w, py = (1 - tmpV.y) / 2 * h - rPx - 14;
       // hide if it would overlap an already-placed (more important) label
       for (const q of placed) if (Math.abs(q[0] - px) < 130 && Math.abs(q[1] - py) < 22) { vis = false; break; }
@@ -704,11 +729,11 @@ function setSelected(id, fly = true) {
   for (const p of Object.values(moons)) if (p.parent !== prevParent) p.orbit.visible = false;
   // camera fly-to
   const target = liveTargetOf(id);
-  const R = MOONS[id] ? moons[id].R : bodies[id].R;
+  const R = MOONS[id] ? moons[id].R * moons[id].baseScale : bodies[id].R;
   const real = scaleMode === 'real';
   let dist;
   if (id === 'sun') dist = SUN_R * 5;
-  else if (MOONS[id]) dist = real ? R * 9 : Math.max(R * 9, 0.08);
+  else if (MOONS[id]) dist = real ? R * 8 : Math.max(R * 8, 0.08); // object ≈ 30% of viewport height
   else {
     dist = real ? R * 4.2 : Math.max(R * 4.2, 0.45);
     if (real) {
@@ -723,7 +748,16 @@ function setSelected(id, fly = true) {
   // For everything else: Sun-facing side + sideways + elevated for depth.
   let dir;
   const earth = bodies.earth.group.position;
-  if (id === 'mercury' || id === 'venus') {
+  if (MOONS[id]) {
+    const par = bodies[MOONS[id].parent].group.position;
+    const awayP = target.clone().sub(par);
+    if (awayP.lengthSq() < 1e-12) awayP.set(0, 0, 1);
+    awayP.normalize();
+    const sunward = target.clone().negate().normalize();
+    dir = awayP.multiplyScalar(0.55).add(sunward.multiplyScalar(0.75));
+    if (dir.lengthSq() < 0.05) dir.set(-awayP.z, 0, awayP.x);
+    dir.y += 0.3; dir.normalize();
+  } else if (id === 'mercury' || id === 'venus') {
     dir = earth.clone().sub(target); dir.y = 0; 
     if (dir.lengthSq() < 0.05) dir.set(0, 0, 1);
     dir.normalize().multiplyScalar(0.8).add(new THREE.Vector3(-dir.z, 0, dir.x).multiplyScalar(0.5)); dir.y = 0.45; dir.normalize();

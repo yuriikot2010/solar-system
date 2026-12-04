@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { OrbitControls } from './OrbitControls.js?v=25';
-import { BODIES, MOONS, MINOR_MOONS, MOON_INFO } from './data.js?v=25';
-import { heliocentric, toScene, nowUTC, moonPhase, fmt, DEG, TAU } from './astro.js?v=25';
+import { OrbitControls } from './OrbitControls.js?v=26';
+import { BODIES, MOONS, MINOR_MOONS, MOON_INFO } from './data.js?v=26';
+import { heliocentric, toScene, nowUTC, moonPhase, fmt, DEG, TAU } from './astro.js?v=26';
 
 // ─────────────────────────────────────────────────────────────
 //  СЦЕНА

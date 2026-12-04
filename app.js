@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { OrbitControls } from './OrbitControls.js?v=24';
-import { BODIES, MOONS, MINOR_MOONS, MOON_INFO } from './data.js?v=24';
-import { heliocentric, toScene, nowUTC, moonPhase, fmt, DEG, TAU } from './astro.js?v=24';
+import { OrbitControls } from './OrbitControls.js?v=25';
+import { BODIES, MOONS, MINOR_MOONS, MOON_INFO } from './data.js?v=25';
+import { heliocentric, toScene, nowUTC, moonPhase, fmt, DEG, TAU } from './astro.js?v=25';
 
 // ─────────────────────────────────────────────────────────────
 //  СЦЕНА
@@ -988,6 +988,11 @@ addEventListener('hashchange', applyHash);
 // Debug/automation hook (read-only)
 syncDateUI();
 sizeSunProxy();
+// Keep panels above the controls bar even when it wraps into two rows
+const controlsBar = document.querySelector('.controls');
+new ResizeObserver(() => {
+  document.documentElement.style.setProperty('--controls-real-h', controlsBar.offsetHeight + 'px');
+}).observe(controlsBar);
 setScaleMode('real'); // стандартний вигляд — реальний масштаб
 window.__ss = { bodies, moons, pick, raycaster, pickables, get scaleMode() { return scaleMode; }, DIST_SCALE: () => DIST_SCALE, SUN_R: () => SUN_R, camera, controls };
 

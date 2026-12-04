@@ -107,7 +107,7 @@ body {
 /* ─────────── MINDMAP NAV (left) ─────────── */
 .mindmap {
   position: fixed; left: var(--space-5); top: 50%; transform: translateY(-50%); z-index: 20;
-  display: flex; flex-direction: column; gap: 1px; max-height: calc(100% - var(--topbar-h) - var(--controls-h) - 72px);
+  display: flex; flex-direction: column; gap: 1px; max-height: calc(100% - var(--topbar-h) - var(--controls-real-h, var(--controls-h)) - 40px);
   padding: var(--space-3) var(--space-2) var(--space-3) var(--space-2); overflow-y: auto; scrollbar-width: none;
 }
 .mindmap::-webkit-scrollbar { display: none; }
@@ -147,7 +147,7 @@ body {
 
 /* ─────────── INFO PANEL (right) ─────────── */
 .info {
-  position: fixed; top: calc(var(--topbar-h) + 20px); right: var(--space-5); bottom: calc(var(--controls-h) + 16px); z-index: 25;
+  position: fixed; top: calc(var(--topbar-h) + 20px); right: var(--space-5); bottom: calc(var(--controls-real-h, var(--controls-h)) + 16px); z-index: 25;
   width: min(400px, calc(100% - 32px)); max-width: calc(100% - 16px); min-width: 0;
   display: flex; flex-direction: column;
   background: linear-gradient(180deg, rgba(14,18,30,.84), rgba(8,10,18,.76));
@@ -261,7 +261,7 @@ body {
 
 /* ─────────── TOAST ─────────── */
 #toast {
-  position: fixed; left: 50%; bottom: calc(var(--controls-h) + 60px); z-index: 40; transform: translate(-50%, 16px);
+  position: fixed; left: 50%; bottom: calc(var(--controls-real-h, var(--controls-h)) + 16px); z-index: 40; transform: translate(-50%, 16px);
   padding: 10px 18px 10px 14px; border-radius: 999px; background: rgba(10,13,22,.92); border: 1px solid rgba(96,165,250,.35);
   font-size: 13px; color: var(--fg); opacity: 0; visibility: hidden; pointer-events: none;
   backdrop-filter: blur(12px); box-shadow: 0 12px 40px -12px rgba(0,0,0,.8), 0 0 20px -8px rgba(96,165,250,.5);
@@ -286,7 +286,7 @@ body {
   .brand h1 { font-size: 15px; }
   .clock { font-size: 11px; } .clock .mono { font-size: 13px; }
   .mindmap {
-    left: 0; right: 0; top: auto; bottom: var(--controls-h); transform: none; flex-direction: row; flex-wrap: nowrap;
+    left: 0; right: 0; top: auto; bottom: var(--controls-real-h, var(--controls-h)); transform: none; flex-direction: row; flex-wrap: nowrap;
     max-height: none; overflow-x: auto; overflow-y: hidden; padding: var(--space-2) var(--space-3); gap: 6px;
     scrollbar-width: none;
   }
@@ -308,7 +308,7 @@ body {
   :root { --topbar-h: 52px; }
   .brand-icon { width: 24px; height: 24px; }
   .brand h1 { font-size: 13px; }
-  .info { top: auto; bottom: calc(var(--controls-h) + 48px); left: var(--space-2); width: calc(100% - 16px); max-width: calc(100% - 16px); max-height: 46vh; }
+  .info { top: auto; bottom: calc(var(--controls-real-h, var(--controls-h)) + 12px); left: var(--space-2); width: calc(100% - 16px); max-width: calc(100% - 16px); max-height: 46vh; }
   .info-scroll { padding: var(--space-4) var(--space-4) var(--space-3); }
   .info-title { font-size: 22px; }
   .info-tagline { font-size: 13px; }
